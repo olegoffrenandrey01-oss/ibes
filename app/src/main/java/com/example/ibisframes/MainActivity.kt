@@ -96,23 +96,33 @@ class MainActivity : Activity() {
         setContentView(root)
     }
 
+
     @Deprecated("Deprecated in Android API")
-    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+    override fun onActivityResult(
+        requestCode: Int,
+        resultCode: Int,
+        data: Intent?
+    ) {
         super.onActivityResult(requestCode, resultCode, data)
+
         if (requestCode == 100 && resultCode == Activity.RESULT_OK) {
             val uri = data?.data ?: return
-            Thread {
-                try { extractZip(uri) }
-catch (e: Exception) {
-    val details = generateSequence(e) { it.cause }
-        .joinToString("\n") {
-            "${it.javaClass.simpleName}: ${it.message}"
-        }
 
-    runOnUiThread {
-        status.text = "Ошибка ZIP:\n$details"
+            Thread {
+                try {
+                    extractZip(uri)
+                } catch (e: Exception) {
+                    val details = "${e.javaClass.simpleName}: ${e.message ?: "Неизвестная ошибка"}"
+
+                    runOnUiThread {
+                        status.text = "Ошибка ZIP:\n$details"
+                    }
+                }
+            }.start()
+        }
     }
-}
+
+
     private fun naturalCompare(a: String, b: String): Int {
         val rx = Regex("\\d+|\\D+")
         val aa = rx.findAll(a.lowercase()).map { it.value }.toList()
