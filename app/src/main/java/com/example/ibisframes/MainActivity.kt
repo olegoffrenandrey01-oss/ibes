@@ -103,13 +103,16 @@ class MainActivity : Activity() {
             val uri = data?.data ?: return
             Thread {
                 try { extractZip(uri) }
-                catch (e: Exception) {
-                    runOnUiThread { status.text = "Ошибка: ${e.message ?: "не удалось прочитать архив"}" }
-                }
-            }.start()
+catch (e: Exception) {
+    val details = generateSequence(e) { it.cause }
+        .joinToString("\n") {
+            "${it.javaClass.simpleName}: ${it.message}"
         }
-    }
 
+    runOnUiThread {
+        status.text = "Ошибка ZIP:\n$details"
+    }
+}
     private fun naturalCompare(a: String, b: String): Int {
         val rx = Regex("\\d+|\\D+")
         val aa = rx.findAll(a.lowercase()).map { it.value }.toList()
