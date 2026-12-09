@@ -33,11 +33,3 @@ jobs:
         with:
           name: IbisFrames-debug-apk
           path: app/build/outputs/apk/debug/app-debug.apk
-          compileOptions {
-  sourceCompatibility = JavaVersion.VERSION_17
-    targetCompatibility = JavaVersion.VERSION_17
-}
-
-kotlinOptions {
-    jvmTarget = "17"
-}
